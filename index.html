@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔒 Mở khóa link</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root { --pink:#fe2c55; --cyan:#25f4ee; --green:#25d366; --purple:#7c3aed; }
+  html, body { -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100vh; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #0a0a12; color: #fff; display: flex; align-items: center; justify-content: center;
+    padding: 2rem 1rem; position: relative; overflow-x: hidden;
+  }
+  body::before {
+    content: ''; position: fixed; inset: -50%;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(254,44,85,.35), transparent 40%),
+      radial-gradient(circle at 80% 30%, rgba(37,244,238,.25), transparent 40%),
+      radial-gradient(circle at 50% 80%, rgba(124,58,237,.35), transparent 45%);
+    animation: float 18s ease-in-out infinite alternate; z-index: -2;
+  }
+  body::after {
+    content: ''; position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+    background-size: 40px 40px; z-index: -1;
+    mask-image: radial-gradient(circle at center, #000 30%, transparent 80%);
+  }
+  @keyframes float { 0%{transform:translate(0,0) rotate(0deg);} 100%{transform:translate(6%,-4%) rotate(8deg);} }
+  .card {
+    width: 100%; max-width: 460px; background: rgba(255,255,255,.06);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,.12); border-radius: 24px; padding: 2rem 1.75rem;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1);
+    animation: rise .6s cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes rise { from{opacity:0; transform:translateY(30px) scale(.96);} to{opacity:1; transform:translateY(0) scale(1);} }
+  .header { text-align: center; margin-bottom: 1.5rem; }
+  .lock-badge {
+    width: 68px; height: 68px; margin: 0 auto 1rem; border-radius: 50%;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    box-shadow: 0 8px 24px rgba(254,44,85,.45);
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{box-shadow:0 8px 24px rgba(254,44,85,.45);} 50%{box-shadow:0 8px 40px rgba(254,44,85,.75);} }
+  .lock-badge svg { width: 32px; height: 32px; fill: #fff; }
+  h1 {
+    font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em;
+    background: linear-gradient(90deg, #fff, #cfd2ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .subtitle { font-size: .9rem; color: rgba(255,255,255,.6); margin-top: .35rem; }
+  .progress-wrap { margin: 1.5rem 0 1.25rem; }
+  .progress-info {
+    display: flex; justify-content: space-between; font-size: .8rem;
+    color: rgba(255,255,255,.7); margin-bottom: .5rem; font-weight: 500;
+  }
+  .progress-bar { height: 8px; background: rgba(255,255,255,.08); border-radius: 999px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--cyan), var(--pink), var(--purple));
+    background-size: 200% 100%;
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+    animation: shimmer 2s linear infinite;
+  }
+  @keyframes shimmer { 0%{background-position:0% 0;} 100%{background-position:200% 0;} }
+
+  .task {
+    display: flex; align-items: center; gap: 1rem; padding: 1rem; margin-bottom: .75rem;
+    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px; cursor: pointer; transition: all .25s cubic-bezier(.4,0,.2,1);
+    user-select: none; text-decoration: none; color: inherit; outline: none;
+    -webkit-tap-highlight-color: transparent; position: relative;
+  }
+  .task:hover { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.2); transform: translateY(-2px); }
+  .task:active { transform: translateY(0); }
+  .task:focus-visible { outline: 2px solid rgba(254,44,85,.6); outline-offset: 2px; }
+  .task-icon {
+    flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px;
+    display: grid; place-items: center; background: rgba(255,255,255,.08); transition: all .3s;
+  }
+  .task-icon svg { width: 22px; height: 22px; }
+  .task.tiktok .task-icon { background: rgba(254,44,85,.15); }
+  .task.tiktok .task-icon svg { fill: var(--pink); }
+  .task.like .task-icon { background: rgba(37,244,238,.15); }
+  .task.like .task-icon svg { fill: var(--cyan); }
+  .task.discord .task-icon { background: rgba(88,101,242,.2); }
+  .task.discord .task-icon svg { fill: #5865f2; }
+  .task-text { flex: 1; }
+  .task-title { font-weight: 600; font-size: .95rem; transition: color .3s; }
+  .task-desc { font-size: .78rem; color: rgba(255,255,255,.55); margin-top: .15rem; }
+  .task-check {
+    flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.2); display: grid; place-items: center;
+    transition: all .3s cubic-bezier(.4,0,.2,1); position: relative;
+  }
+  .task-check svg {
+    width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 3;
+    stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.5); transition: all .3s;
+  }
+  .task.done .task-check {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border-color: transparent; box-shadow: 0 4px 12px rgba(16,185,129,.4);
+  }
+  .task.done .task-check svg { opacity: 1; transform: scale(1); }
+  .task.done .task-title { color: rgba(255,255,255,.5); text-decoration: line-through; }
+
+  .task.checking { pointer-events: none; opacity: .7; }
+  .task.checking .task-check {
+    border-color: transparent;
+    background: conic-gradient(from 0deg, var(--cyan), var(--pink), var(--purple), var(--cyan));
+    animation: spin 1s linear infinite;
+  }
+  .task.checking .task-check::after {
+    content: ''; position: absolute; inset: 4px; border-radius: 50%; background: rgba(20,20,30,.9);
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .task.failed { border-color: rgba(254,44,85,.5); background: rgba(254,44,85,.08); animation: shake .4s; }
+  .task.failed .task-check { border-color: var(--pink); background: rgba(254,44,85,.15); }
+  .task.failed .task-check::before {
+    content: '!'; position: absolute; inset: 0; display: grid; place-items: center;
+    color: var(--pink); font-weight: 900; font-size: 1rem;
+  }
+  .task.failed .task-check svg { display: none; }
+  @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
+
+  #unlockBtn {
+    display: block; width: 100%; padding: 1rem; margin-top: .75rem;
+    font-size: 1rem; font-weight: 700; color: #fff; border: none; border-radius: 16px;
+    background: linear-gradient(135deg, var(--green), #10b981);
+    box-shadow: 0 10px 30px rgba(37,211,102,.4);
+    cursor: pointer; text-align: center; text-decoration: none;
+    opacity: 0; transform: translateY(10px); pointer-events: none;
+    transition: all .4s cubic-bezier(.4,0,.2,1);
+    letter-spacing: .3px; outline: none; -webkit-tap-highlight-color: transparent;
+  }
+  #unlockBtn.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  #unlockBtn:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(37,211,102,.55); }
+  #unlockBtn:active { transform: translateY(0); }
+  #unlockBtn:focus-visible { outline: 2px solid rgba(37,211,102,.6); outline-offset: 2px; }
+  .footer { text-align: center; margin-top: 1.25rem; font-size: .75rem; color: rgba(255,255,255,.35); }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: rgba(16,185,129,.95); color: #fff;
+    padding: .85rem 1.4rem; border-radius: 12px; font-weight: 600; font-size: .9rem;
+    box-shadow: 0 10px 30px rgba(16,185,129,.5);
+    opacity: 0; transition: all .35s cubic-bezier(.4,0,.2,1);
+    z-index: 999; pointer-events: none; white-space: nowrap; max-width: 90vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <div class="lock-badge">
+      <svg viewBox="0 0 24 24"><path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 8V6a3 3 0 1 1 6 0v3H9zm3 5a1.5 1.5 0 0 1 .75 2.8V18a.75.75 0 0 1-1.5 0v-1.2A1.5 1.5 0 0 1 12 14z"/></svg>
+    </div>
+    <h1>Hoàn thành nhiệm vụ</h1>
+    <p class="subtitle">Làm đủ 3 bước để mở khóa link chính</p>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span>Tiến độ</span>
+      <span id="progressText">0 / 3</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <a class="task tiktok" data-task="tiktok"
+     href="https://www.tiktok.com/@melon.frog_"
+     target="_blank" rel="noopener noreferrer"
+     onclick="handleClick(event,'tiktok')">
+    <div class="task-icon"><svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></div>
+    <div class="task-text">
+      <div class="task-title">Follow TikTok</div>
+      <div class="task-desc">@melon.frog_ — bấm để follow</div>
+    </div>
+    <div class="task-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+  </a>
+
+  <a class="task like" data-task="like"
+     href="https://www.tiktok.com/@melon.frog_"
+     target="_blank" rel="noopener noreferrer"
+     onclick="handleClick(event,'like')">
+    <div class="task-icon"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+    <div class="task-text">
+      <div class="task-title">Tim 3 video mới nhất</div>
+      <div class="task-desc">Thả tim cho video để ủng hộ mình</div>
+    </div>
+    <div class="task-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+  </a>
+
+  <a class="task discord" data-task="discord"
+     href="https://discord.gg/qycypeyTDG"
+     target="_blank" rel="noopener noreferrer"
+     onclick="handleClick(event,'discord')">
+    <div class="task-icon"><svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.04.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.955 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></div>
+    <div class="task-text">
+      <div class="task-title">Vào server Discord</div>
+      <div class="task-desc">Tham gia cộng đồng của mình</div>
+    </div>
+    <div class="task-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+  </a>
+
+  <a id="unlockBtn" href="https://link-chinh-cua-ban.com" target="_blank" rel="noopener noreferrer">
+    🚀 Mở khóa link chính
+  </a>
+
+  <p class="footer">Cảm ơn bạn đã ủng hộ 💖</p>
+</div>
+
+<script>
+  const KEYS = ['tiktok','like','discord'];
+  const STORAGE_KEY = 'gate_progress_v3';
+  const MIN_WAIT_MS = 7000;
+  const BOUNCE_MS  = 2500;
+
+  const OK_MSG = {
+    tiktok:  '✅ Đã follow TikTok!',
+    like:    '✅ Đã tim video!',
+    discord: '✅ Đã vào Discord!'
+  };
+
+  let state = { tiktok: false, like: false, discord: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    KEYS.forEach(k => { if (saved[k]) state[k] = true; });
+  } catch (e) {}
+
+  let toastTimer;
+  function showToast(msg) {
+    let el = document.querySelector('.toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function render() {
+    KEYS.forEach(k => {
+      const el = document.querySelector('.task[data-task="' + k + '"]');
+      if (el) {
+        el.classList.remove('checking', 'failed');
+        if (state[k]) el.classList.add('done');
+      }
+    });
+    const done = KEYS.filter(k => state[k]).length;
+    document.getElementById('progressText').textContent = done + ' / 3';
+    document.getElementById('progressFill').style.width = (done / 3 * 100) + '%';
+    if (done === 3) document.getElementById('unlockBtn').classList.add('show');
+  }
+
+  let pending = null;
+
+  function handleClick(event, key) {
+    if (state[key]) return;
+    if (pending) return;
+
+    const el = event.currentTarget;
+    el.classList.add('checking');
+    el.classList.remove('failed');
+
+    pending = {
+      key,
+      el,
+      startTime: Date.now(),
+      hiddenAt: null
+    };
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!pending) return;
+
+    if (document.visibilityState === 'hidden') {
+      pending.hiddenAt = Date.now();
+      return;
+    }
+
+    if (document.visibilityState === 'visible') {
+      if (!pending.hiddenAt) return;
+
+      const away = Date.now() - pending.hiddenAt;
+
+      if (away < BOUNCE_MS) {
+        pending.hiddenAt = null;
+        return;
+      }
+
+      const { key, el } = pending;
+      pending = null;
+      el.classList.remove('checking');
+
+      if (away >= MIN_WAIT_MS) {
+        state[key] = true;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        render();
+        showToast(OK_MSG[key]);
+      } else {
+        el.classList.add('failed');
+        setTimeout(() => el.classList.remove('failed'), 2500);
+      }
+    }
+  });
+
+  setInterval(() => {
+    if (pending && !pending.hiddenAt && Date.now() - pending.startTime > 3000) {
+      const el = pending.el;
+      pending = null;
+      el.classList.remove('checking');
+    }
+  }, 1000);
+
+  render();
+</script>
+</body>
+</html>
